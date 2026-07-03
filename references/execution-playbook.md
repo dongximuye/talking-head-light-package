@@ -24,6 +24,13 @@
 
 不要直接修改 skill 目录下的模板。先把 `assets/layout-blue-white/` 或 `assets/layout-warm-yellow/` 复制到本次视频的 HyperFrames 项目目录，再替换占位符和素材路径。
 
+默认禁止打开 HyperFrames Studio：
+
+- 不要默认运行 `npx hyperframes preview`，它会打开浏览器/Studio。
+- 只有使用者明确说“打开 HyperFrames 界面/Studio/浏览器预览”时才运行 preview。
+- 默认预览必须用 `npx hyperframes snapshot --at <times> --output previews` 生成 PNG 文件。
+- `lint`、`validate`、`inspect`、`snapshot`、`render` 可以在后台运行，不应打断用户电脑界面。
+
 ## 建议文件结构
 
 在原视频旁边建立专属工作目录：
@@ -73,6 +80,12 @@ node <skill>/scripts/compare-caption-source.mjs reviewed-subtitles.srt data/capt
 一致性校验不通过时，不允许进入预览或完整渲染。
 
 ## 预览要求
+
+生成方式：
+
+```bash
+npx hyperframes snapshot --at 1,8,20,45 --output previews
+```
 
 至少输出 3-4 张图：
 

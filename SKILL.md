@@ -32,25 +32,35 @@ Why: Codex and HyperFrames are reliable for composition, cropping, captions, tit
 When available, load these skills for execution details:
 
 - `video-spec-builder`: use for custom design intake, unclear audience/platform/title/packaging choices, or when the user says “根据内容专门设计”.
-- `hyperframes`, `hyperframes-cli`: use for composition authoring, preview, inspect, and render.
+- `hyperframes`, `hyperframes-cli`: use for composition authoring, static snapshots, inspect, and render. This skill overrides the generic CLI workflow: do not run `npx hyperframes preview` unless the user explicitly asks to open Studio.
 - `hyperframes-media`: use when no subtitle file exists and the source video must be transcribed.
 
 If a companion skill is not installed, continue with this skill's workflow and say what is missing. Do not pretend a missing renderer or transcriber is available.
 
 Read `references/execution-playbook.md` before building a project from scratch or doing cleanup.
 
+## Stage Gate
+
+Separate transcript review from video packaging.
+
+- Transcript/subtitle review stage: do not create a HyperFrames project, do not run `npx hyperframes init`, `preview`, `inspect`, or `render`, and do not open HyperFrames Studio/browser.
+- It is OK to open the local HTML review workbench in a browser, because it is only for text review.
+- Enter HyperFrames only after the user has exported/confirmed the reviewed subtitle and explicitly says to proceed to layout preview or final packaging.
+- `npx hyperframes preview` opens a Studio/browser window by default. Do not use it as the default preview method. Use `npx hyperframes snapshot --at <times> --output previews` for preview images. Ask the user before opening HyperFrames Studio.
+
 ## Required Workflow
 
 1. Keep files beside the source video. For each source clip, create a dedicated working folder next to it. Do not put final video assets in the department shell directory.
 2. Locate the current base video. The user only needs to provide the video material. If no subtitle file exists, transcribe it first. Preferred command: `npx hyperframes transcribe <video> --model small --language zh`.
 3. Create a full-text review workbench before cutting breath gaps or correcting text. If starting from SRT, run `node <skill>/scripts/create-review-workbench.mjs <input.srt> <workbench.html>`.
-4. Treat the reviewed transcript/subtitle as the single source of truth. Before rendering, compare the HyperFrames caption data against the reviewed subtitle and check for old wording returning.
-5. If the user asks Codex to design a custom layout based on the video content rather than reuse an approved layout, warn clearly: free design has much higher uncertainty and will likely need several preview revisions. Then use video-spec-builder to confirm the rough creative direction before visual execution.
-6. Build or update a HyperFrames composition at `1080 x 1920`, 30fps. Use a muted video element plus a separate audio element from the same source video.
-7. Generate preview frames first. Include at least one title frame, one subtitle-heavy frame, and one card/person-intro frame if cards exist.
-8. Do not render the full MP4 until the preview passes title, headroom, subtitle, card, and overall attractiveness checks. If the user explicitly says an existing layout is already qualified, rendering may proceed directly.
-9. After full render, inspect multiple frames, not a single good frame. Verify dimensions, audio, title persistence, subtitle safe zone, reviewed wording, and card occlusion.
-10. After the user confirms the final draft, generate a cleanup plan with `node <skill>/scripts/clean-plan.mjs <video-folder> <final-mp4-name>`, review the plan, then delete only obsolete renders, temporary HyperFrames projects, preview frames, and workbenches. Never delete the source video, beautified base, reviewed subtitle, or final MP4 unless explicitly asked.
+4. Stop here until the user confirms the reviewed subtitle. Do not start HyperFrames while the user is still editing the workbench.
+5. Treat the reviewed transcript/subtitle as the single source of truth. Before rendering, compare the HyperFrames caption data against the reviewed subtitle and check for old wording returning.
+6. If the user asks Codex to design a custom layout based on the video content rather than reuse an approved layout, warn clearly: free design has much higher uncertainty and will likely need several preview revisions. Then use video-spec-builder to confirm the rough creative direction before visual execution.
+7. Build or update a HyperFrames composition at `1080 x 1920`, 30fps. Use a muted video element plus a separate audio element from the same source video.
+8. Generate static preview frames first with `npx hyperframes snapshot --at <times> --output previews`. Include at least one title frame, one subtitle-heavy frame, and one card/person-intro frame if cards exist. Do not run `npx hyperframes preview` for this.
+9. Do not render the full MP4 until the preview passes title, headroom, subtitle, card, and overall attractiveness checks. If the user explicitly says an existing layout is already qualified, rendering may proceed directly.
+10. After full render, inspect multiple frames, not a single good frame. Verify dimensions, audio, title persistence, subtitle safe zone, reviewed wording, and card occlusion.
+11. After the user confirms the final draft, generate a cleanup plan with `node <skill>/scripts/clean-plan.mjs <video-folder> <final-mp4-name>`, review the plan, then delete only obsolete renders, temporary HyperFrames projects, preview frames, and workbenches. Never delete the source video, beautified base, reviewed subtitle, or final MP4 unless explicitly asked.
 
 ## Custom Design Intake
 
