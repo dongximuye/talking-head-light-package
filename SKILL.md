@@ -96,6 +96,7 @@ If the user already answered some of these, summarize the known answers and ask 
 - Avoid title openings such as `别`, `不是`, or phrasing that sounds like blaming the parent.
 - The title must be large enough for phone viewing. Check letter spacing, line height, punctuation, and visual center, not only CSS center alignment.
 - Use the top headroom as a design asset. If the original frame has too much empty space above the speaker, cover it with a title card or title band instead of leaving dead air.
+- Avoid old PowerPoint/WordArt-style title forms: thick black extrusion, heavy fake 3D shadows, bevel-like stacked shadows, random oversized yellow words, and overly glossy title cards. If the title looks like decorative art text instead of a clean short-video headline, reject the preview and redesign before asking the user to confirm.
 
 ## HyperFrames Gates
 
