@@ -90,7 +90,7 @@ textarea.edit{width:100%;min-height:72px;resize:vertical;border:1px solid #c8bba
   <button onclick="exportDiff()">导出差异</button>
   <input class="search" id="search" placeholder="搜索原文或修改稿" oninput="render()">
   <button class="ghost" onclick="toggleDeleted()">显示/隐藏删除句</button>
-  <span class="muted">先读左侧全文，再逐句删改；被删除的句子不会进入 SRT。</span>
+  <span class="muted">先读左侧全文，再逐句删改；被删除的句子不会进入 SRT。导出文件会进入浏览器下载目录，通常是 Downloads。</span>
 </header>
 <div class="layout">
   <aside>

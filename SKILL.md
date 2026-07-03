@@ -54,7 +54,7 @@ Separate transcript review from video packaging.
 2. Locate the current base video. The user only needs to provide the video material. If no subtitle file exists, transcribe it first. Preferred command: `npx hyperframes transcribe <video> --model small --language zh`.
 3. Create a full-text review workbench before cutting breath gaps or correcting text. If starting from SRT, run `node <skill>/scripts/create-review-workbench.mjs <input.srt> <workbench.html>`.
 4. Stop here until the user confirms the reviewed subtitle. Do not start HyperFrames while the user is still editing the workbench.
-5. Treat the reviewed transcript/subtitle as the single source of truth. Before rendering, compare the HyperFrames caption data against the reviewed subtitle and check for old wording returning.
+5. Treat the reviewed transcript/subtitle as the single source of truth. Before rendering, compare the HyperFrames caption data against the reviewed subtitle and check for old wording returning. If the user says they exported from the review workbench, first search the browser download directory for the newest `reviewed-subtitles.srt` or `reviewed-subtitles.json`; do not assume export failed just because the working folder is empty.
 6. If the user asks Codex to design a custom layout based on the video content rather than reuse an approved layout, warn clearly: free design has much higher uncertainty and will likely need several preview revisions. Then use video-spec-builder to confirm the rough creative direction before visual execution.
 7. Build or update a HyperFrames composition at `1080 x 1920`, 30fps. Use a muted video element plus a separate audio element from the same source video.
 8. Generate static preview frames first with `npx hyperframes snapshot --at <times> --output previews`. Include at least one title frame, one subtitle-heavy frame, and one card/person-intro frame if cards exist. Do not run `npx hyperframes preview` for this.
@@ -81,10 +81,14 @@ If the user already answered some of these, summarize the known answers and ask 
 
 - Convert the reviewed SRT into HyperFrames captions with `node <skill>/scripts/srt-to-captions.mjs <reviewed.srt> data/captions.js`.
 - Before preview/render, run `node <skill>/scripts/compare-caption-source.mjs <reviewed.srt> data/captions.js`.
+- Before preview/render, also run `node <skill>/scripts/audit-packaging-readiness.mjs <reviewed.srt> data/captions.js index.html`.
 - Subtitles belong in the middle-lower safe zone, usually around 60%-75% of frame height, avoiding 视频号 bottom overlays.
 - Do not put subtitles inside rectangular boxes.
-- Split long spoken lines into short sense groups. Phone viewers should not need to parse a paragraph.
+- Split long spoken lines into short sense groups. Phone viewers should not need to parse a paragraph. Preserve manual SRT line breaks into `captions.js`; never collapse reviewed multi-line subtitles back into one long line.
+- Do not use automatic per-caption font sizing. A layout should use one consistent subtitle font size across the video unless the user explicitly approves an exception.
+- Do not let code guess semantic line breaks blindly. If a line is long, manually split by Chinese meaning and check preview frames before render.
 - Highlight only meaningful judgment, mechanism, pain point, method, or result words.
+- Do not auto-highlight isolated words if that breaks reading order or makes the subtitle feel awkward. Highlight a whole meaningful phrase or use no highlight.
 - Do not highlight filler, sequence markers, polite phrases, or structural words such as `第一`, `第二`, `可是问题是`, `所以`, `真心建议`.
 - Normally highlight no more than 1-2 words or phrases per subtitle group.
 - Check simplified Chinese before render. Traditional variants and old ASR errors must not return.
@@ -161,5 +165,8 @@ Key rules:
 - Do not let a successful previous layout remain only as memory. Name it, save a sample, and write the rules that made it work.
 - Do not proceed from one flattering preview frame. Sample across title, subtitle-heavy, card, and later-video moments.
 - Do not trust that edited JSON/SRT was used. Check the exact file path HyperFrames reads.
+- The review workbench exports into the browser download directory. Search Downloads for the newest reviewed subtitle before saying it cannot be found.
+- Dynamic subtitle sizing caused visible inconsistency in a real run; remove `fontForText`/`style.fontSize` from templates and reject previews with varying caption sizes.
+- Automatic line splitting caused unnatural Chinese captions in a real run; use reviewed SRT line breaks and manual semantic segmentation instead.
 - Do not let subtitle style become louder than the speaker.
 - Do not claim beauty work unless an external tool or a user-provided beautified base video is actually used.

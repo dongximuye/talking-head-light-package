@@ -96,9 +96,10 @@
         text-align: center;
         color: #fff;
         font-weight: 900;
-        font-size: 66px;
-        line-height: 1.18;
+        font-size: 70px;
+        line-height: 1.22;
         letter-spacing: .04em;
+        white-space: pre-line;
         opacity: 0;
         visibility: hidden;
         text-shadow: 0 3px 0 rgba(0,0,0,.62), 0 9px 20px rgba(0,0,0,.54);
@@ -144,18 +145,11 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
         });
       }
-      function fontForText(text) {
-        if (text.length <= 6) return "76px";
-        if (text.length <= 10) return "68px";
-        if (text.length <= 16) return "60px";
-        return "52px";
-      }
       window.CAPTIONS.forEach(function (caption, index) {
         var el = document.createElement("div");
         el.id = "caption-" + index;
         el.className = "caption-group";
         el.innerHTML = escapeHtml(caption.text);
-        el.style.fontSize = fontForText(caption.text);
         layer.appendChild(el);
       });
       var tl = gsap.timeline({ paused: true });

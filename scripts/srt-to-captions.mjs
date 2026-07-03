@@ -31,7 +31,11 @@ function parseSrt(text) {
       if (timeIndex === -1) return null;
       const [startRaw, endRaw] = lines[timeIndex].split("-->").map((s) => s.trim().split(/\s+/)[0]);
       const textLines = lines.slice(timeIndex + 1);
-      const captionText = textLines.join("\n").replace(/\s+/g, " ").trim();
+      const captionText = textLines
+        .map((line) => line.replace(/[ \t]+/g, " ").trim())
+        .filter(Boolean)
+        .join("\n")
+        .trim();
       if (!captionText) return null;
       return {
         start: Number(timeToSeconds(startRaw).toFixed(3)),

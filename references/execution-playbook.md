@@ -12,9 +12,10 @@
 字幕来源优先级：
 
 1. 用户已提供并确认过的 SRT/VTT/JSON。
-2. 用户提供未审核字幕：先生成审核台，人工确认后再用。
-3. 没有字幕：优先用 `hyperframes-media` 的 `npx hyperframes transcribe <video> --model small --language zh`。
-4. 转写工具不可用：说明缺少转写能力，不能假装有字幕；请求用户提供字幕或安装/启用转写工具。
+2. 用户在审核台导出的字幕：优先在浏览器下载目录查找最新的 `reviewed-subtitles.srt` / `reviewed-subtitles.json`，复制到本次视频工作目录，再继续制作。不要因为工作目录里没有就说找不到。
+3. 用户提供未审核字幕：先生成审核台，人工确认后再用。
+4. 没有字幕：优先用 `hyperframes-media` 的 `npx hyperframes transcribe <video> --model small --language zh`。
+5. 转写工具不可用：说明缺少转写能力，不能假装有字幕；请求用户提供字幕或安装/启用转写工具。
 
 视频执行优先级：
 
@@ -75,9 +76,18 @@ node <skill>/scripts/create-review-workbench.mjs input.srt review-workbench.html
 ```bash
 node <skill>/scripts/srt-to-captions.mjs reviewed-subtitles.srt data/captions.js
 node <skill>/scripts/compare-caption-source.mjs reviewed-subtitles.srt data/captions.js
+node <skill>/scripts/audit-packaging-readiness.mjs reviewed-subtitles.srt data/captions.js index.html
 ```
 
-一致性校验不通过时，不允许进入预览或完整渲染。
+一致性校验或成片前质量门不通过时，不允许进入预览或完整渲染。
+
+字幕质量硬规则：
+
+- SRT 里的人工换行必须保留到 `captions.js`，不要把多行字幕压回一行。
+- 模板禁止按字数动态改变字幕字号。整条视频同一版式应使用统一字号，除非用户明确批准某个特殊字幕单独处理。
+- 长字幕必须先按中文语义断行，不能交给程序按字数乱切。
+- 一组字幕最多两行；如果两行仍过长，应拆 timing 或改短。
+- 不要自动给单个词上高亮。高亮只在人工确认语义后使用，不能把“第一反应就是补课”切成“补课”孤立强调。
 
 ## 预览要求
 
@@ -104,8 +114,10 @@ npx hyperframes snapshot --at 1,8,20,45 --output previews
 - 高亮是否克制？
 - 卡片是否挡人？
 - 是否有错字或旧字幕回流？
+- 是否存在不自然断句，例如把一个完整短语拆成“真正优秀爱 / 学习的孩子”或“很多父母第一反应 / 就是补课”？
+- 同一组预览里的字幕字号是否完全一致？
 
-如果标题形式不美观，不能把预览交给用户确认；先修改标题样式，再重新出预览。
+如果标题形式不美观、字幕字号不一致、长句断行不自然、旧字幕回流、或高亮破坏语义，不能把预览交给用户确认；先修改，再重新出预览。
 
 ## 清理
 
