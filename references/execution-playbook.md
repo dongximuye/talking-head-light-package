@@ -1,0 +1,103 @@
+# 口播轻包装执行手册
+
+## 工具优先级
+
+开工前先说明美颜边界：
+
+- 本 skill 不负责开启美颜。
+- 如需美颜，使用者应先用剪映、CapCut、相机软件或其他美颜工具生成美颜底版。
+- Codex/HyperFrames 负责字幕、裁切、标题、版式、提示卡、预览和渲染，不稳定负责磨皮、瘦脸、五官调整或美妆滤镜。
+- 不要把亮度、对比度、饱和度调整说成美颜。
+
+字幕来源优先级：
+
+1. 用户已提供并确认过的 SRT/VTT/JSON。
+2. 用户提供未审核字幕：先生成审核台，人工确认后再用。
+3. 没有字幕：优先用 `hyperframes-media` 的 `npx hyperframes transcribe <video> --model small --language zh`。
+4. 转写工具不可用：说明缺少转写能力，不能假装有字幕；请求用户提供字幕或安装/启用转写工具。
+
+视频执行优先级：
+
+1. 已通过版式可复用：先读 `references/approved-layouts.md`，看样张，替换文字。
+2. 用户要求专门设计：先提醒返工风险，再用 video-spec-builder 的方式一次性确认关键需求。
+3. 没有 HyperFrames：只能输出规格、字幕、预览设计说明，不能承诺渲染 MP4。
+
+不要直接修改 skill 目录下的模板。先把 `assets/layout-blue-white/` 或 `assets/layout-warm-yellow/` 复制到本次视频的 HyperFrames 项目目录，再替换占位符和素材路径。
+
+## 建议文件结构
+
+在原视频旁边建立专属工作目录：
+
+```text
+<video-folder>/
+  source-or-beautified.mp4
+  reviewed-subtitles.srt
+  final.mp4
+  <video-id>-work/
+    review-workbench.html
+    hyperframes-project/
+      index.html
+      assets/
+      data/captions.js
+      previews/
+```
+
+## 审核台
+
+从 SRT 生成审核台：
+
+```bash
+node <skill>/scripts/create-review-workbench.mjs input.srt review-workbench.html
+```
+
+审核台必须支持：
+
+- 查看完整原文。
+- 直接修改字幕文本。
+- 取消保留以删除非正式内容、口水话或错误句。
+- 导出 reviewed-subtitles.srt 或 JSON。
+
+## 字幕进入 HyperFrames
+
+```bash
+node <skill>/scripts/srt-to-captions.mjs reviewed-subtitles.srt data/captions.js
+node <skill>/scripts/compare-caption-source.mjs reviewed-subtitles.srt data/captions.js
+```
+
+一致性校验不通过时，不允许进入预览或完整渲染。
+
+## 预览要求
+
+至少输出 3-4 张图：
+
+- `preview-01-title.png`：标题和顶部身份。
+- `preview-02-caption-heavy.png`：字幕较长或信息密集帧。
+- `preview-03-card.png`：提示卡、人物介绍或 CTA 帧。
+- `preview-04-late-normal.png`：后半段普通帧，防止只看特殊好帧。
+
+预览自评必须回答：
+
+- 第一眼能不能看懂主题？
+- 顶部是否还空？
+- 标题是否够大、字间距/行距是否舒服？
+- 字幕是否中偏下且不被平台 UI 遮挡？
+- 高亮是否克制？
+- 卡片是否挡人？
+- 是否有错字或旧字幕回流？
+
+## 清理
+
+先生成清理计划：
+
+```bash
+node <skill>/scripts/clean-plan.mjs <video-folder> <final-mp4-name>
+```
+
+只删除计划里的明显临时项。必须保留：
+
+- 原视频。
+- 优化/美颜底版。
+- reviewed 字幕。
+- 最终成稿。
+
+删除前确认路径位于目标视频文件夹内，不能跨目录删除。

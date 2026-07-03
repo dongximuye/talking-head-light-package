@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layout 1 Talking Head Light Package</title>
+    <style>
+      :root {
+        --bg: #f6efe2;
+        --fg: #1b1712;
+        --muted: #6c6256;
+        --accent: #f5b642;
+        --accent-deep: #9a5b12;
+        --panel: rgba(255, 250, 240, 0.88);
+        --shadow: rgba(27, 23, 18, 0.22);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--fg);
+        color: var(--fg);
+        font-family: "Microsoft YaHei UI", sans-serif;
+      }
+
+      #composition-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--fg);
+      }
+
+      .video-wrap,
+      .video-wrap video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .video-wrap video {
+        object-fit: cover;
+        transform: scale(1.13) translateY(-132px);
+        transform-origin: center top;
+        filter: contrast(1.03) saturate(1.04);
+      }
+
+      .shade {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+          linear-gradient(180deg, rgba(27, 23, 18, 0.08), rgba(27, 23, 18, 0) 20%, rgba(27, 23, 18, 0) 62%, rgba(27, 23, 18, 0.34)),
+          radial-gradient(circle at 50% 18%, rgba(246, 239, 226, 0.16), rgba(246, 239, 226, 0) 46%);
+      }
+
+      .top-ambient {
+        position: absolute;
+        z-index: 4;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 292px;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 22% 36%, rgba(245, 182, 66, 0.18), rgba(245, 182, 66, 0) 34%),
+          radial-gradient(circle at 84% 20%, rgba(255, 250, 240, 0.16), rgba(255, 250, 240, 0) 30%),
+          linear-gradient(180deg, rgba(27, 23, 18, 0.82) 0%, rgba(43, 34, 23, 0.64) 58%, rgba(27, 23, 18, 0.18) 88%, rgba(27, 23, 18, 0) 100%);
+        backdrop-filter: blur(8px);
+        border-bottom: 2px solid rgba(245, 182, 66, 0.2);
+        opacity: 0;
+      }
+
+      .top-rule {
+        position: absolute;
+        z-index: 5;
+        left: 56px;
+        right: 56px;
+        top: 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        color: rgba(255, 250, 240, 0.86);
+        font-family: "Cascadia Mono", monospace;
+        font-size: 24px;
+        opacity: 0;
+      }
+
+      .top-rule::before,
+      .top-rule::after {
+        content: "";
+        height: 2px;
+        background: rgba(245, 182, 66, 0.72);
+        flex: 1;
+      }
+
+      .main-topic {
+        position: absolute;
+        z-index: 8;
+        left: 54px;
+        right: 54px;
+        top: 54px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+        opacity: 0;
+      }
+
+      .topic-kicker {
+        width: max-content;
+        max-width: 86%;
+        padding: 9px 20px;
+        border-radius: 999px;
+        background: rgba(27, 23, 18, 0.48);
+        color: #fffaf0;
+        border: 1px solid rgba(245, 182, 66, 0.72);
+        font-size: 34px;
+        font-weight: 700;
+      }
+
+      .topic-main {
+        max-width: 1020px;
+        padding: 4px 16px 8px;
+        color: #fffaf0;
+        font-size: 90px;
+        line-height: 1.02;
+        font-weight: 900;
+        text-shadow: 0 5px 18px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.95);
+      }
+
+      .topic-main .accent { color: var(--accent); }
+      .topic-line { display: block; white-space: nowrap; }
+
+      .caption-layer {
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        right: 0;
+        bottom: 438px;
+        height: 190px;
+        pointer-events: none;
+      }
+
+      .caption-group {
+        position: absolute;
+        left: 48px;
+        right: 48px;
+        bottom: 0;
+        min-height: 116px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 26px 12px;
+        color: #fffaf0;
+        font-size: 60px;
+        line-height: 1.12;
+        font-weight: 800;
+        text-align: center;
+        opacity: 0;
+        visibility: hidden;
+        text-shadow: 0 5px 18px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 1);
+      }
+
+      .caption-group .hit { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div id="composition-root" data-composition-id="layout-1" data-start="0" data-duration="{{DURATION}}" data-width="1080" data-height="1920">
+      <div class="video-wrap">
+        <video id="main-video" data-layout-ignore data-start="0" data-duration="{{DURATION}}" data-track-index="0" src="{{VIDEO_SRC}}" muted playsinline></video>
+      </div>
+      <audio id="main-audio" data-start="0" data-duration="{{DURATION}}" data-track-index="1" src="{{VIDEO_SRC}}" data-volume="1"></audio>
+
+      <div class="shade"></div>
+      <div class="top-ambient"></div>
+      <div class="top-rule">{{PERSON_LABEL}} · {{CATEGORY_LABEL}}</div>
+
+      <section class="main-topic" id="main-topic">
+        <div class="topic-kicker">{{TOPIC_KICKER}}</div>
+        <div class="topic-main">
+          <span class="topic-line">{{HOOK_LINE_1}}<span class="accent">{{KEYWORD_A}}</span>{{HOOK_LINE_1_SUFFIX}}</span>
+          <span class="topic-line">{{HOOK_LINE_2}}</span>
+        </div>
+      </section>
+
+      <div class="caption-layer" id="caption-layer" data-layout-allow-occlusion></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="data/captions.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      var layer = document.getElementById("caption-layer");
+
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      function fontForText(text) {
+        if (text.length <= 5) return "72px";
+        if (text.length <= 9) return "66px";
+        if (text.length <= 14) return "60px";
+        return "52px";
+      }
+
+      window.CAPTIONS.forEach(function (caption, index) {
+        var el = document.createElement("div");
+        el.id = "caption-" + index;
+        el.className = "caption-group";
+        el.innerHTML = escapeHtml(caption.text);
+        el.style.fontSize = fontForText(caption.text);
+        layer.appendChild(el);
+      });
+
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo(".top-ambient", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.7, ease: "sine.out" }, 0.12);
+      tl.fromTo(".top-rule", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.18);
+      tl.fromTo("#main-topic", { opacity: 0, y: -24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.72, ease: "expo.out" }, 0.24);
+
+      window.CAPTIONS.forEach(function (caption, index) {
+        var el = "#caption-" + index;
+        var visibleStart = Math.max(0, caption.start - 0.02);
+        var exitStart = Math.max(visibleStart + 0.05, caption.end - 0.12);
+        tl.set(el, { visibility: "visible" }, visibleStart);
+        tl.fromTo(el, { opacity: 0, y: 16, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "power2.out" }, visibleStart);
+        tl.to(el, { opacity: 0, scale: 0.98, duration: 0.1, ease: "power2.in" }, exitStart);
+        tl.set(el, { opacity: 0, visibility: "hidden" }, caption.end);
+      });
+
+      window.__timelines["layout-1"] = tl;
+    </script>
+  </body>
+</html>

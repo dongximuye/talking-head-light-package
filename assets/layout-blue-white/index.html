@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blue White Talking Head Layout</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #eef5f5;
+        font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      }
+      #composition-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #eef5f5;
+      }
+      .video-wrap, video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      video {
+        object-fit: cover;
+        transform: scale(1.08) translateY(160px);
+        transform-origin: center top;
+        filter: saturate(1.05) contrast(1.03);
+      }
+      .title-card {
+        position: absolute;
+        z-index: 6;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 460px;
+        padding: 44px 54px 30px;
+        background:
+          radial-gradient(circle at 18% 20%, rgba(255,255,255,.82), rgba(255,255,255,0) 34%),
+          linear-gradient(115deg, rgba(247,250,246,.96), rgba(209,231,237,.93));
+        border-bottom: 5px solid #e7a728;
+        box-shadow: 0 20px 42px rgba(20, 42, 55, .18);
+      }
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        color: #2b261f;
+        font-size: 28px;
+        font-weight: 800;
+        justify-content: center;
+        letter-spacing: .08em;
+      }
+      .identity::before, .identity::after {
+        content: "";
+        height: 2px;
+        flex: 1;
+        background: rgba(43, 38, 31, .42);
+      }
+      .headline {
+        margin-top: 54px;
+        color: #fff8e9;
+        font-size: 96px;
+        line-height: 1.18;
+        font-weight: 900;
+        text-align: center;
+        letter-spacing: .08em;
+        text-shadow: 0 7px 0 #2b261f, 0 14px 20px rgba(43, 38, 31, .34);
+      }
+      .headline .accent { color: #f2ad29; }
+      .caption-layer {
+        position: absolute;
+        z-index: 10;
+        left: 58px;
+        right: 58px;
+        top: 1200px;
+        height: 250px;
+        pointer-events: none;
+      }
+      .caption-group {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #fff;
+        font-weight: 900;
+        font-size: 66px;
+        line-height: 1.18;
+        letter-spacing: .04em;
+        opacity: 0;
+        visibility: hidden;
+        text-shadow: 0 4px 0 rgba(0,0,0,.72), 0 10px 22px rgba(0,0,0,.62);
+      }
+      .caption-group .hit { color: #f2ad29; }
+      .soft-bottom {
+        position: absolute;
+        z-index: 4;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 390px;
+        background: linear-gradient(180deg, rgba(238,245,245,0), rgba(238,245,245,.82));
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="composition-root" data-composition-id="blue-white-layout" data-start="0" data-duration="{{DURATION}}" data-width="1080" data-height="1920">
+      <div class="video-wrap">
+        <video data-layout-ignore id="main-video" data-start="0" data-duration="{{DURATION}}" data-track-index="0" src="{{VIDEO_SRC}}" muted playsinline></video>
+      </div>
+      <audio data-start="0" data-duration="{{DURATION}}" data-track-index="1" src="{{VIDEO_SRC}}" data-volume="1"></audio>
+
+      <div class="title-card">
+        <div class="identity">{{PERSON_LABEL}} · {{CATEGORY_LABEL}}</div>
+        <div class="headline">
+          <div>{{HOOK_LINE_1}}<span class="accent">{{KEYWORD_A}}</span>{{HOOK_LINE_1_SUFFIX}}</div>
+          <div>{{HOOK_LINE_2}}</div>
+        </div>
+      </div>
+      <div class="soft-bottom"></div>
+      <div class="caption-layer" id="caption-layer"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="data/captions.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      var layer = document.getElementById("caption-layer");
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+      function fontForText(text) {
+        if (text.length <= 6) return "76px";
+        if (text.length <= 10) return "68px";
+        if (text.length <= 16) return "60px";
+        return "52px";
+      }
+      window.CAPTIONS.forEach(function (caption, index) {
+        var el = document.createElement("div");
+        el.id = "caption-" + index;
+        el.className = "caption-group";
+        el.innerHTML = escapeHtml(caption.text);
+        el.style.fontSize = fontForText(caption.text);
+        layer.appendChild(el);
+      });
+      var tl = gsap.timeline({ paused: true });
+      tl.from(".title-card", { y: -28, opacity: 0, duration: .55, ease: "power3.out" }, .12);
+      tl.from(".headline", { y: 22, opacity: 0, scale: .98, duration: .6, ease: "expo.out" }, .24);
+      window.CAPTIONS.forEach(function (caption, index) {
+        var el = "#caption-" + index;
+        var start = Math.max(0, caption.start - 0.02);
+        var exit = Math.max(start + .08, caption.end - .12);
+        tl.set(el, { visibility: "visible" }, start);
+        tl.fromTo(el, { opacity: 0, y: 18, scale: .985 }, { opacity: 1, y: 0, scale: 1, duration: .12, ease: "power2.out" }, start);
+        tl.to(el, { opacity: 0, scale: .98, duration: .1, ease: "power2.in" }, exit);
+        tl.set(el, { opacity: 0, visibility: "hidden" }, caption.end);
+      });
+      window.__timelines["blue-white-layout"] = tl;
+    </script>
+  </body>
+</html>
